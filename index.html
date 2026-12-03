@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SHA-256 File Hash Checker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;padding:20px;background:#0f172a;color:white;text-align:center}
+.box{background:white;color:black;padding:20px;border-radius:12px;max-width:500px;margin:auto}
+input{margin:15px 0}
+#hash{word-break:break-all;background:#f1f5f9;padding:12px;border-radius:8px;font-size:13px}
+button{background:#2563eb;color:white;border:none;padding:10px 18px;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>🔐 SHA-256 File Hash Checker</h2>
+<p>Upload a file to generate its SHA-256 hash</p>
+<div class="box">
+<input type="file" id="fileInput">
+<br>
+<button onclick="checkHash()">Generate Hash</button>
+<p id="fileName"></p>
+<div id="hash">Hash will appear here...</div>
+<br>
+<button onclick="copyHash()">Copy Hash</button>
+</div>
+<script>
+async function checkHash(){
+  const file = document.getElementById('fileInput').files[0];
+  if(!file){alert('Choose a file first');return;}
+  document.getElementById('fileName').innerText = 'File: ' + file.name;
+  document.getElementById('hash').innerText = 'Calculating...';
+  const buffer = await file.arrayBuffer();
+  const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashHex = hashArray.map(b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('hash').innerText = hashHex;
+}
+function copyHash(){
+  const t = document.getElementById('hash').innerText;
+  navigator.clipboard.writeText(t);
+  alert('Hash copied!');
+}
+</script>
+</body>
+</html>
